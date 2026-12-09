@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
-import androidx.lifecycle.ViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
 import com.nexora.halo.data.SettingsRepository
 import kotlinx.coroutines.*
 
@@ -56,7 +56,7 @@ class IslandOverlayService : LifecycleService() {
         media.start()
         registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         root = ComposeView(this).apply {
-            ViewTreeLifecycleOwner.set(this, this@IslandOverlayService)
+            setViewTreeLifecycleOwner(this@IslandOverlayService)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 IslandView(settings, battery, network, notification, mediaTitle, mediaPlaying, volume,
