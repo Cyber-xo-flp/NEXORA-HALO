@@ -57,8 +57,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun NexoraHome() {
-        val settings = remember { SettingsRepository(this) }
-        var overlayAllowed by remember { mutableStateOf(Settings.canDrawOverlays(this)) }
+        val settings = remember { SettingsRepository(this@MainActivity) }
+        var overlayAllowed by remember { mutableStateOf(Settings.canDrawOverlays(this@MainActivity)) }
         var listenerAllowed by remember { mutableStateOf(isNotificationAccessEnabled()) }
         var notificationAllowed by remember { mutableStateOf(Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
         var running by remember { mutableStateOf(false) }
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    overlayAllowed = Settings.canDrawOverlays(this)
+                    overlayAllowed = Settings.canDrawOverlays(this@MainActivity)
                     listenerAllowed = isNotificationAccessEnabled()
                     notificationAllowed = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                 }
@@ -148,10 +148,10 @@ class MainActivity : ComponentActivity() {
 
                     Button(
                         onClick = {
-                            overlayAllowed = Settings.canDrawOverlays(this)
+                            overlayAllowed = Settings.canDrawOverlays(this@MainActivity)
                             if (!overlayAllowed) startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                             else {
-                                ContextCompat.startForegroundService(this, Intent(this, IslandOverlayService::class.java))
+                                ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, IslandOverlayService::class.java))
                                 running = true
                             }
                         },
@@ -163,12 +163,12 @@ class MainActivity : ComponentActivity() {
                         Icon(Icons.Default.PowerSettingsNew, null); Spacer(Modifier.width(9.dp)); Text("Start NEXORA HALO", fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
-                        onClick = { stopService(Intent(this, IslandOverlayService::class.java)); running = false },
+                        onClick = { stopService(Intent(this@MainActivity, IslandOverlayService::class.java)); running = false },
                         modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(.16f))
                     ) { Text("Stop island", color = Color.White) }
                     OutlinedButton(
-                        onClick = { startActivity(Intent(this, CustomizationActivity::class.java)) },
+                        onClick = { startActivity(Intent(this@MainActivity, CustomizationActivity::class.java)) },
                         modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF789AC8).copy(.55f))
                     ) {
